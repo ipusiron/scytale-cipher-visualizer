@@ -8,10 +8,14 @@
 
     // 文言は持たず、辞書のキーと差し込み値だけを返します（表示の直前にi18nで訳します）。
     const MAX_LENGTH = 10000;
+    // 平文10000文字を2〜10行で埋めた最大値は、9行×1112列の10008文字。
+    // 復号時は元の行数が不明でも、すべての行数候補で同じ上限を使う。
+    const MAX_CIPHER_LENGTH = 10008;
 
-    function validate(text, rows) {
-        if (Array.from(text).length > MAX_LENGTH) {
-            return { key: 'error.tooLong', params: { max: MAX_LENGTH } };
+    function validate(text, rows, mode = 'encrypt') {
+        const max = mode === 'decrypt' ? MAX_CIPHER_LENGTH : MAX_LENGTH;
+        if (Array.from(text).length > max) {
+            return { key: 'error.tooLong', params: { max } };
         }
         if (!Number.isInteger(rows) || rows < 2 || rows > 10) {
             return { key: 'error.rows', params: {} };
@@ -129,7 +133,7 @@
     }
 
     const ScytaleLogic = {
-        MAX_LENGTH, sanitize, validate, encrypt, decrypt, buildEncryptMatrix, buildDecryptMatrix,
+        MAX_LENGTH, MAX_CIPHER_LENGTH, sanitize, validate, encrypt, decrypt, buildEncryptMatrix, buildDecryptMatrix,
         isIdentity, usedRows, colLengths, bruteForce, randomPadChars
     };
     globalThis.ScytaleLogic = ScytaleLogic;

@@ -193,7 +193,9 @@ Leading and trailing spaces inside the backticks count as characters.
 
 With padding on, empty cells are filled with random letters A to Z so that the matrix is a full `rows × cols` rectangle. The values come from `crypto.getRandomValues`, and values of 234 or more are discarded to avoid the modulo bias that 26 letters would otherwise introduce. Padding survives decryption, so it is up to you to decide how much of the tail to remove.
 
-Control characters, newlines and tabs are stripped. Spaces, including full-width ones, are kept and encrypted as characters wherever they appear. One character means one code point, so emoji built from ZWJ sequences and combining characters may come apart. The limit is 10000 characters after stripping, and the row count is an integer from 2 to 10.
+Control characters, newlines and tabs are stripped. Spaces, including full-width ones, are kept and encrypted as characters wherever they appear. One character means one code point, so emoji built from ZWJ sequences and combining characters may come apart.
+
+The plaintext limit is 10000 characters after stripping. Ciphertext, including padding, can contain up to 10008 characters for both decryption and brute force; padding remains in the decrypted result. For example, padding 10000 characters into 9 rows produces a 9 × 1112 matrix containing 10008 characters. The ciphertext limit is 10008 regardless of the selected row count. The row count is an integer from 2 to 10.
 
 ### Background
 

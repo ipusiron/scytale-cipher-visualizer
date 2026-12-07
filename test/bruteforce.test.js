@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { bruteForce } = require('../js/scytale-logic.js');
+const L = require('../js/scytale-logic.js');
+const { bruteForce } = L;
 
 const cases = [
     ['HORE_LLWDLO', 4, [
@@ -36,4 +37,19 @@ test('空文字・単一文字・空白・絵文字も同じ結果でグルー�
     assert.equal(bruteForce('').uniqueCount, 1);
     assert.equal(bruteForce('😀').uniqueCount, 1);
     assert.equal(bruteForce('      ').uniqueCount, 1);
+});
+
+test('10008文字の埋字付き暗号文から9候補を選べ、元の平文と埋字を復元できる', () => {
+    const plain = 'A日😀 '.repeat(2500);
+    const padding = Array.from('XYZABCDE');
+    const cipher = L.encrypt(plain, 9, padding);
+    assert.equal(Array.from(cipher).length, 10008);
+    const { results } = bruteForce(cipher);
+    assert.deepEqual(results.map(item => item.rows), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(results.find(item => item.rows === 9).plaintext, plain + padding.join(''));
+    for (const item of results) {
+        assert.equal(L.validate(cipher, item.rows, 'decrypt'), null);
+        assert.equal(Array.from(item.plaintext).length, 10008);
+        assert.equal(L.encrypt(item.plaintext, item.rows), cipher);
+    }
 });

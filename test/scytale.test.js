@@ -56,7 +56,7 @@ test('sanitizeは制御文字を除去し前後の半角・全角空白を保持
     assert.equal(L.sanitize('   '), '   ');
 });
 
-test('入力上限はコードポイント10000文字、行数は整数2〜10', () => {
+test('平文上限はコードポイント10000文字、行数は整数2〜10', () => {
     assert.equal(L.MAX_LENGTH, 10000);
     assert.equal(L.validate('😀'.repeat(10000), 2), null);
     // validateは文言を持たず、辞書のキーと差し込み値だけを返します。
@@ -70,6 +70,46 @@ test('入力上限はコードポイント10000文字、行数は整数2〜10', 
     assert.equal(L.encrypt('', 2), '');
     assert.equal(L.decrypt('', 2), '');
     assert.equal(L.decrypt(L.encrypt('😀'.repeat(10000), 10), 10), '😀'.repeat(10000));
+});
+
+test('暗号文は行数にかかわらず10008コードポイントまで、平文は10000まで', () => {
+    assert.equal(L.MAX_CIPHER_LENGTH, 10008);
+    const cipher = '😀'.repeat(10008);
+    for (let rows = 2; rows <= 10; rows++) {
+        assert.equal(L.validate(cipher, rows, 'decrypt'), null);
+        assert.deepEqual(L.validate(cipher + 'A', rows, 'decrypt'),
+            { key: 'error.tooLong', params: { max: 10008 } });
+        assert.deepEqual(L.validate('A'.repeat(10001), rows, 'encrypt'),
+            { key: 'error.tooLong', params: { max: 10000 } });
+    }
+    for (const rows of [1, 11, 2.5, NaN, Infinity, '3']) {
+        assert.deepEqual(L.validate('A', rows, 'decrypt'), { key: 'error.rows', params: {} });
+    }
+    assert.deepEqual(L.validate('', 3, 'decrypt'), { key: 'error.empty', params: {} });
+});
+
+test('上限付近の180通りを暗号化・復号でき、埋字と空白も保持する', () => {
+    const pool = Array.from('A日😀 全角　');
+    let largest = 0;
+    let count = 0;
+    for (let n = 9991; n <= 10000; n++) {
+        const plain = Array.from({ length: n }, (_, i) => pool[i % pool.length]).join('');
+        for (let rows = 2; rows <= 10; rows++) {
+            for (const fill of [false, true]) {
+                const padCount = (rows - n % rows) % rows;
+                const padding = fill ? Array.from('XYZABCDEFG').slice(0, padCount) : undefined;
+                const cipher = L.encrypt(plain, rows, padding);
+                assert.equal(L.validate(plain, rows, 'encrypt'), null);
+                assert.equal(L.validate(cipher, rows, 'decrypt'), null, `${n}/${rows}/${fill}`);
+                assert.equal(Array.from(cipher).length, n + (fill ? padCount : 0));
+                assert.equal(L.decrypt(cipher, rows), plain + (padding || []).join(''));
+                largest = Math.max(largest, Array.from(cipher).length);
+                count++;
+            }
+        }
+    }
+    assert.equal(count, 180);
+    assert.equal(largest, 10008);
 });
 
 test('矩形の空セル・列長・埋字の保持', () => {
