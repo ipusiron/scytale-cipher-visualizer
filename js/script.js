@@ -112,7 +112,7 @@ function processText(mode = null) {
         rows = Number(document.getElementById('decryptRows').value);
     }
 
-    const validationError = logic.validate(inputText, rows);
+    const validationError = logic.validate(inputText, rows, mode);
     if (validationError) {
         showMessage(validationError.key, validationError.params);
         return;
@@ -470,7 +470,7 @@ async function copyResult() {
 function showBruteForce() {
     if (processing) return;
     const cipher = logic.sanitize(document.getElementById('decryptInputText').value);
-    const error = logic.validate(cipher, 2);
+    const error = logic.validate(cipher, 2, 'decrypt');
     if (error) {
         showMessage(error.key, error.params);
         return;
@@ -553,8 +553,9 @@ function renderBruteForce() {
 function updateInputCounts() {
     for (const mode of ['encrypt', 'decrypt']) {
         const n = Array.from(logic.sanitize(document.getElementById(`${mode}InputText`).value)).length;
+        const max = mode === 'decrypt' ? logic.MAX_CIPHER_LENGTH : logic.MAX_LENGTH;
         document.getElementById(`${mode}CharCount`).textContent =
-            t('count.text', { count: n, max: logic.MAX_LENGTH });
+            t('count.text', { count: n, max });
     }
 }
 

@@ -44,7 +44,7 @@ scytale-cipher-visualizer/
 
 **Cipher Logic (js/scytale-logic.js):**
 
-- `sanitize` / `validate` — 制御文字除去と上限10000コードポイント・整数行数2〜10の検査。`validate`は文言でなく`{ key, params }`を返し、`RangeError`のメッセージも辞書のキー
+- `sanitize` / `validate` — 制御文字除去と整数行数2〜10の検査。平文は10000コードポイント、復号・総当たりの暗号文は埋字を含め10008コードポイントまで。`validate(text, rows, mode)`のmodeは既定が`encrypt`で、`decrypt`なら行数にかかわらず暗号文上限を使う。`validate`は文言でなく`{ key, params }`を返し、`RangeError`のメッセージも辞書のキー
 - `encrypt` / `decrypt` — 行方向配置・列方向読み取りと厳密な逆写像
 - `buildEncryptMatrix` / `buildDecryptMatrix` — 空セルを空文字で保持した二次元配列
 - `isIdentity` / `usedRows` / `colLengths` — 恒等・使用行数・列ごとの文字数
